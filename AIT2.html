@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Healthcare System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }  
+
+        body {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1584118624012-df056829fbd0');
+            background-size: cover;
+            background-position: center;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+            width: 90%;
+            max-width: 700px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        .active-page {
+            display: block;
+        }
+
+        input, select, button, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #0056b3;
+            transform: scale(1.02);
+        }
+
+        .health-data {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .monitoring-container {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .monitoring-box {
+            flex: 1;
+            padding: 1rem;
+            background: #e9ecef;
+            border-radius: 10px;
+        }
+
+        .doctor-card {
+            padding: 1rem;
+            margin: 1rem 0;
+            background: #f1f1f1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .doctor-card:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .gender-container {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .gender-option {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .selected-gender {
+            background: #007bff;
+            color: white;
+        }
+        
+        .prescription-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f1f8ff;
+            border-radius: 5px;
+        }
+        
+        .prescription-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Registration Page -->
+    <div class="page active-page" id="registration-page">
+        <h2>Patient Registration</h2>
+        <input type="text" placeholder="Full Name" id="name">
+        <input type="email" placeholder="Email" id="email">
+        <input type="tel" placeholder="Phone Number" id="phone">
+        <input type="number" placeholder="Age" id="age">
+        <div class="gender-container">
+            <div class="gender-option" onclick="selectGender('male')">Male</div>
+            <div class="gender-option" onclick="selectGender('female')">Female</div>
+            <div class="gender-option" onclick="selectGender('other')">Other</div>
+        </div>
+        <input type="password" placeholder="Password" id="password">
+        <button onclick="registerUser()">Register</button>
+    </div>
+
+    <!-- Login Page -->
+    <div class="page" id="login-page">
+        <h2>Patient Login</h2>
+        <input type="email" placeholder="Email" id="login-email">
+        <input type="password" placeholder="Password" id="login-password">
+        <button onclick="loginUser()">Login</button>
+    </div>
+
+    <!-- Symptoms Page -->
+    <div class="page" id="symptoms-page">
+        <h2>Symptoms Analysis</h2>
+        <select id="symptoms" onchange="showSymptomsAnalysis()">
+            <option value="">Select Symptom</option>
+            <option value="fever">Fever</option>
+            <option value="cough">Persistent Cough</option>
+            <option value="chest_pain">Chest Pain</option>
+            <option value="headache">Severe Headache</option>
+            <option value="breathing">Difficulty Breathing</option>
+        </select>
+        <div id="symptoms-analysis" class="health-data"></div>
+        <button onclick="showDoctors()">Next</button>
+    </div>
+
+    <!-- Doctors Page -->
+    <div class="page" id="doctors-page">
+        <h2>Available Doctors</h2>
+        <div id="doctor-list"></div>
+    </div>
+
+    <!-- Health Monitoring Page -->
+    <div class="page" id="health-page">
+        <h2>Health Monitoring</h2>
+        <div class="monitoring-container">
+            <div class="monitoring-box">
+                <h3>Heart Rate</h3>
+                <input type="number" id="heart-rate" placeholder="BPM">
+            </div>
+            <div class="monitoring-box">
+                <h3>Blood Pressure</h3>
+                <input type="text" id="blood-pressure" placeholder="mmHg">
+            </div>
+        </div>
+        <button onclick="generatePrescription()">Generate Prescription</button>
+    </div>
+
+    <!-- Prescription Page -->
+    <div class="page" id="prescription-page">
+        <h2>Medical Prescription</h2>
+        <div id="auto-prescription" class="health-data"></div>
+        <h3>Additional Notes</h3>
+        <textarea id="prescription-notes" rows="4" placeholder="Doctor's additional notes..."></textarea>
+        <button onclick="saveAllData()">Save Health Data</button>
+    </div>
+
+    <!-- Health Data Page -->
+    <div class="page" id="data-page">
+        <h2>Health Records</h2>
+        <div class="health-data" id="health-data"></div>
+        <button onclick="showPage('registration-page')">New Patient</button>
+    </div>
+
+    <script>
+        let currentUser = null;
+        const doctorsData = {
+            fever: [
+                { name: "Dr. Anjali Sharma", specialty: "General Physician", experience: "15 years" },
+                { name: "Dr. Rajesh Kumar", specialty: "Internal Medicine", experience: "12 years" }
+            ],
+            cough: [
+                { name: "Dr. Priya Singh", specialty: "Pulmonologist", experience: "10 years" },
+                { name: "Dr. Amit Patel", specialty: "ENT Specialist", experience: "8 years" }
+            ],
+            chest_pain: [
+                { name: "Dr. Sanjay Gupta", specialty: "Cardiologist", experience: "20 years" },
+                { name: "Dr. Neha Reddy", specialty: "Emergency Medicine", experience: "9 years" }
+            ],
+            headache: [
+                { name: "Dr. Arjun Mehta", specialty: "Neurologist", experience: "14 years" },
+                { name: "Dr. Sunita Rao", specialty: "General Physician", experience: "11 years" }
+            ],
+            breathing: [
+                { name: "Dr. Vikram Joshi", specialty: "Pulmonologist", experience: "18 years" },
+                { name: "Dr. Ananya Das", specialty: "Critical Care", experience: "7 years" }
+            ]
+        };
+
+        const symptomsAnalysis = {
+            fever: "Common causes include viral infections, bacterial infections, or inflammatory conditions. Please monitor temperature regularly.",
+            cough: "Persistent cough could indicate respiratory infection, allergies, or asthma. Avoid irritants and stay hydrated.",
+            chest_pain: "Chest pain requires immediate attention. Could be related to cardiac, pulmonary, or gastrointestinal issues.",
+            headache: "Severe headaches may indicate migraines, tension headaches, or neurological issues. Monitor frequency and intensity.",
+            breathing: "Difficulty breathing could be serious. Check for asthma, pneumonia, or cardiac issues. Seek immediate help if severe."
+        };
+        
+        const prescriptionData = {
+            fever: [
+                {
+                    medicine: "Paracetamol (Acetaminophen)",
+                    dosage: "500mg every 6 hours as needed",
+                    duration: "3-5 days",
+                    instructions: "Take with food if stomach upset occurs"
+                },
+                {
+                    medicine: "Ibuprofen",
+                    dosage: "200-400mg every 6-8 hours",
+                    duration: "3 days",
+                    instructions: "Take with food or milk"
+                },
+                {
+                    medicine: "Increased Fluid Intake",
+                    dosage: "2-3 liters per day",
+                    duration: "Until fever subsides",
+                    instructions: "Water, oral rehydration solutions"
+                }
+            ],
+            cough: [
+                {
+                    medicine: "Dextromethorphan",
+                    dosage: "10-20mg every 4-6 hours",
+                    duration: "7 days",
+                    instructions: "Not for children under 4"
+                },
+                {
+                    medicine: "Guaifenesin",
+                    dosage: "200-400mg every 4 hours",
+                    duration: "7 days",
+                    instructions: "Drink plenty of fluids"
+                },
+                {
+                    medicine: "Warm Salt Water Gargle",
+                    dosage: "3-4 times daily",
+                    duration: "Until symptoms improve",
+                    instructions: "1/2 teaspoon salt in 1 cup warm water"
+                }
+            ],
+            chest_pain: [
+                {
+                    medicine: "Aspirin",
+                    dosage: "81-325mg once daily",
+                    duration: "As directed by doctor",
+                    instructions: "Only if cardiac cause suspected"
+                },
+                {
+                    medicine: "Nitroglycerin",
+                    dosage: "0.3-0.6mg sublingual",
+                    duration: "As needed",
+                    instructions: "For known angina patients only"
+                },
+                {
+                    medicine: "Antacids",
+                    dosage: "As per product instructions",
+                    duration: "Short term",
+                    instructions: "If GERD suspected"
+                }
+            ],
+            headache: [
+                {
+                    medicine: "Acetaminophen",
+                    dosage: "500-1000mg every 6 hours",
+                    duration: "3 days",
+                    instructions: "Max 4000mg per day"
+                },
+                {
+                    medicine: "Ibuprofen",
+                    dosage: "200-400mg every 6-8 hours",
+                    duration: "3 days",
+                    instructions: "Take with food"
+                },
+                {
+                    medicine: "Caffeine Combination",
+                    dosage: "As per product instructions",
+                    duration: "Occasional use",
+                    instructions: "Avoid frequent use"
+                }
+            ],
+            breathing: [
+                {
+                    medicine: "Albuterol Inhaler",
+                    dosage: "2 puffs every 4-6 hours",
+                    duration: "As needed",
+                    instructions: "Shake well before use"
+                },
+                {
+                    medicine: "Antihistamines",
+                    dosage: "As per product instructions",
+                    duration: "As needed",
+                    instructions: "For allergic causes"
+                },
+                {
+                    medicine: "Steam Inhalation",
+                    dosage: "2-3 times daily",
+                    duration: "Until symptoms improve",
+                    instructions: "With or without eucalyptus oil"
+                }
+            ]
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active-page');
+            });
+            document.getElementById(pageId).classList.add('active-page');
+        }
+
+        function selectGender(gender) {
+            document.querySelectorAll('.gender-option').forEach(opt => {
+                opt.classList.remove('selected-gender');
+            });
+            event.target.classList.add('selected-gender');
+            currentUser = currentUser || {};
+            currentUser.gender = gender;
+        }
+
+        function registerUser() {
+            currentUser = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                age: document.getElementById('age').value,
+                gender: currentUser?.gender || '',
+                password: document.getElementById('password').value
+            };
+            localStorage.setItem(currentUser.email, JSON.stringify(currentUser));
+            alert('Registration Successful!');
+            showPage('login-page');
+        }
+
+        function loginUser() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const user = JSON.parse(localStorage.getItem(email));
+            
+            if(user && user.password === password) {
+                currentUser = user;
+                showPage('symptoms-page');
+            } else {
+                alert('Invalid Email or Password!');
+            }
+        }
+
+        function showSymptomsAnalysis() {
+            const symptom = document.getElementById('symptoms').value;
+            document.getElementById('symptoms-analysis').innerHTML = `
+                <h3>${symptom.replace(/_/g, ' ').toUpperCase()}</h3>
+                <p>${symptomsAnalysis[symptom]}</p>
+            `;
+        }
+
+        function showDoctors() {
+            const symptom = document.getElementById('symptoms').value;
+            const doctorList = document.getElementById('doctor-list');
+            doctorList.innerHTML = doctorsData[symptom].map(doctor => `
+                <div class="doctor-card" onclick="selectDoctor('${doctor.name}', '${doctor.specialty}')">
+                    <h3>${doctor.name}</h3>
+                    <p>Specialty: ${doctor.specialty}</p>
+                    <p>Experience: ${doctor.experience}</p>
+                </div>
+            `).join('');
+            showPage('doctors-page');
+        }
+
+        function selectDoctor(name, specialty) {
+            currentUser.doctor = { name, specialty };
+            showPage('health-page');
+        }
+        
+        function generatePrescription() {
+            const symptom = document.getElementById('symptoms').value;
+            const heartRate = document.getElementById('heart-rate').value;
+            const bloodPressure = document.getElementById('blood-pressure').value;
+            
+            // Store monitoring data
+            currentUser.monitoring = {
+                heartRate,
+                bloodPressure,
+                date: new Date().toLocaleString()
+            };
+            
+            // Generate prescription based on symptom
+            const prescriptionDiv = document.getElementById('auto-prescription');
+            prescriptionDiv.innerHTML = `
+                <h3>Automatic Prescription Recommendation</h3>
+                <p><strong>Diagnosis:</strong> ${symptom.replace(/_/g, ' ')} based on patient symptoms and evaluation</p>
+                <p><strong>Doctor:</strong> ${currentUser.doctor.name} (${currentUser.doctor.specialty})</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+                
+                <h4 style="margin-top: 1rem;">Recommended Medications:</h4>
+                ${prescriptionData[symptom].map(item => `
+                    <div class="prescription-item">
+                        <div class="prescription-header">${item.medicine}</div>
+                        <div><strong>Dosage:</strong> ${item.dosage}</div>
+                        <div><strong>Duration:</strong> ${item.duration}</div>
+                        <div><strong>Instructions:</strong> ${item.instructions}</div>
+                    </div>
+                `).join('')}
+                
+                <h4 style="margin-top: 1rem;">General Advice:</h4>
+                <p>${symptomsAnalysis[symptom]}</p>
+                <p>Follow up if symptoms worsen or persist beyond recommended duration.</p>
+            `;
+            
+            showPage('prescription-page');
+        }
+
+        function saveAllData() {
+            currentUser.healthRecords = {
+                symptom: document.getElementById('symptoms').value,
+                monitoring: currentUser.monitoring,
+                prescription: {
+                    autoGenerated: document.getElementById('auto-prescription').innerHTML,
+                    doctorNotes: document.getElementById('prescription-notes').value
+                },
+                date: new Date().toLocaleString()
+            };
+            
+            localStorage.setItem(currentUser.email, JSON.stringify(currentUser));
+            displayHealthData();
+            showPage('data-page');
+        }
+
+        function displayHealthData() {
+            const dataDiv = document.getElementById('health-data');
+            dataDiv.innerHTML = `
+                <h3>Patient Information</h3>
+                <p><strong>Name:</strong> ${currentUser.name}</p>
+                <p><strong>Age:</strong> ${currentUser.age}</p>
+                <p><strong>Gender:</strong> ${currentUser.gender}</p>
+                <p><strong>Email:</strong> ${currentUser.email}</p>
+                <p><strong>Phone:</strong> ${currentUser.phone}</p>
+
+                <h3 style="margin-top: 1rem;">Medical Information</h3>
+                <p><strong>Symptom:</strong> ${currentUser.healthRecords.symptom.replace(/_/g, ' ')}</p>
+                <p><strong>Treated by:</strong> ${currentUser.doctor.name} (${currentUser.doctor.specialty})</p>
+                <p><strong>Heart Rate:</strong> ${currentUser.healthRecords.monitoring.heartRate} BPM</p>
+                <p><strong>Blood Pressure:</strong> ${currentUser.healthRecords.monitoring.bloodPressure}</p>
+                
+                <h4 style="margin-top: 1rem;">Prescription:</h4>
+                <div>${currentUser.healthRecords.prescription.autoGenerated}</div>
+                ${currentUser.healthRecords.prescription.doctorNotes ? `
+                    <h4>Doctor's Additional Notes:</h4>
+                    <p>${currentUser.healthRecords.prescription.doctorNotes}</p>
+                ` : ''}
+                
+                <p><strong>Date:</strong> ${currentUser.healthRecords.date}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
